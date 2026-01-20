@@ -6,6 +6,8 @@ import org.jboss.resteasy.reactive.ResponseStatus;
 
 import br.dev.maxandriani.domain.Pessoa;
 import br.dev.maxandriani.security.ApplicationRoles;
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
@@ -26,6 +28,8 @@ import jakarta.ws.rs.core.MediaType;
 public class PessoaResource {
     
     @GET
+    @Counted(value = "listPessoasCount", description = "Quantidade de chamadas para listar pessoas")
+    @Timed(value = "listPessoasTime", description = "Tempo gasto para listar pessoas")
     public List<Pessoa> listPessoas(@QueryParam("idade") Integer idade) {
         // NUNCA RETORNAR UMA ENTITY NO MUNDO REAL, ISSO É APENAS PARA TESTE
         if (idade != null) {

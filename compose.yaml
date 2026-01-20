@@ -1,0 +1,40 @@
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.41
+    restart: always
+    ports:
+      - 4317:4317
+      - 4318:4318
+      - 16686:16686
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      - POSTGRES_USER=sa
+      - POSTGRES_PASSWORD=sa
+      - POSTGRES_DB=bootcamp
+    ports:
+      - 5432:5432
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  bootcamp:
+    build: .
+    ports:
+      - 8080:8080
+    environment:
+      - QUARKUS_PROFILE=docker
+      - QUARKUS_DATASOURCE_JDBC_URL=jdbc:h2:tcp://localhost:1521/mem:default;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+      - QUARKUS_DATASOURCE_USERNAME=sa
+      - QUARKUS_DATASOURCE_PASSWORD=sa
+      - QUARKUS_OTEL_SERVICE_NAME=quarkus-bootcamp
+      - QUARKUS_OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318
+    depends_on:
+      - jaeger
+      - postgres
+
+volumes:
+  postgres-data:
