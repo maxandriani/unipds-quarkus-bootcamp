@@ -5,6 +5,8 @@ import java.util.List;
 import org.jboss.resteasy.reactive.ResponseStatus;
 
 import br.dev.maxandriani.domain.Pessoa;
+import br.dev.maxandriani.security.ApplicationRoles;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -20,6 +22,7 @@ import jakarta.ws.rs.core.MediaType;
 @Path("/v1/pessoas")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@RolesAllowed({ApplicationRoles.USER, ApplicationRoles.ADMIN})
 public class PessoaResource {
     
     @GET
@@ -32,7 +35,7 @@ public class PessoaResource {
     }
 
     @GET
-    @Path("/{pessoaId:long}")
+    @Path("/{pessoaId}")
     public Pessoa getPessoaById(@PathParam("pessoaId") Long pessoaId) {
         // NUNCA RETORNAR UMA ENTITY NO MUNDO REAL, ISSO É APENAS PARA TESTE
         return Pessoa.findById(pessoaId);
@@ -41,6 +44,7 @@ public class PessoaResource {
     @POST
     @ResponseStatus(201)
     @Transactional
+    @RolesAllowed(ApplicationRoles.ADMIN)
     public Pessoa createPessoa(Pessoa pessoa) {
         // NUNCA RETORNAR UMA ENTITY NO MUNDO REAL, ISSO É APENAS PARA TESTE
         pessoa.id = null;
@@ -49,7 +53,9 @@ public class PessoaResource {
     }
 
     @PUT
-    @Path("/{pessoaId:long}")
+    @Path("/{pessoaId}")
+    @RolesAllowed(ApplicationRoles.ADMIN)
+    @Transactional
     public Pessoa updatePessoa(@PathParam("pessoaId") Long pessoaId, Pessoa pessoa) {
         // NUNCA RETORNAR UMA ENTITY NO MUNDO REAL, ISSO É APENAS PARA TESTE
         Pessoa existingPessoa = Pessoa.findById(pessoaId);
@@ -62,7 +68,9 @@ public class PessoaResource {
     }
 
     @DELETE
-    @Path("/{pessoaId:long}")
+    @Path("/{pessoaId}")
+    @RolesAllowed(ApplicationRoles.ADMIN)
+    @Transactional
     public void deletePessoa(@PathParam("pessoaId") Long pessoaId) {
         Pessoa.deleteById(pessoaId);
     }
