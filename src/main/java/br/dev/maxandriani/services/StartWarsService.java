@@ -1,7 +1,12 @@
 package br.dev.maxandriani.services;
 
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
+import org.eclipse.microprofile.faulttolerance.Fallback;
+import org.eclipse.microprofile.faulttolerance.Retry;
+import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
 import jakarta.ws.rs.GET;
@@ -15,5 +20,14 @@ public interface StartWarsService {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Path("/starships")
-    public List<StarShip> getStarShips();
+    @Timeout(value = 3000L, unit = ChronoUnit.MILLIS)
+    @Retry(maxRetries = 3)
+    @Fallback(fallbackMethod = "getStarShipsFallback")
+    @CircuitBreaker(requestVolumeThreshold = 4, failureRatio = 0.75, delay = 10000L, successThreshold = 2)
+    List<StarShip> getStarShips();
+
+    default List<StarShip> getStarShipsFallback() {
+        return List.of();
+    }
+
 }
